@@ -17,17 +17,14 @@
       "version": "1.92.0"
     },
     "cmake-everywhere": {
-      "version": "v0.2.23"
+      "version": "v0.2.73"
     },
     "googletest-modules": {
       "commit": "706920f1d230f0316d271466d8885735be3e300e",
       "url": "https://github.com/j4niwzis/googletest-modules.git"
     },
     "splice": {
-      "commit": "8a7755a335917daf3bbfc54ef8a3a160f8445d15",
-      "port": [
-        "fbe294e96e112c67558b6a823d9ae09afebbdd81fd8c2d5ed752cd307871fb73"
-      ],
+      "commit": "bd954488a8b49ce541135398c6318df7ca78984e",
       "url": "https://github.com/j4niwzis/splice.git",
       "version": "0.1"
     }
