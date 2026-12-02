@@ -46,9 +46,38 @@ target_sources(knot PUBLIC FILE_SET CXX_MODULES BASE_DIRS src
   FILES src/schema.cc src/format.cc src/value.cc src/read.cc src/write.cc src/knot.cc)
 target_compile_features(knot PUBLIC cxx_std_26)
 target_link_libraries(knot PUBLIC Boost::pfr splice)
-target_compile_options(knot PUBLIC
-  $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-fconstexpr-steps=${KNOT_CONSTEXPR_STEPS}>
-  $<$<AND:$<COMPILE_LANG_AND_ID:CXX,Clang>,$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,23>>:-fno-experimental-new-constant-interpreter>)
+# Its constexpr flags.
+set(knot_constexpr_flags
+  "$<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-fconstexpr-steps=${KNOT_CONSTEXPR_STEPS}>")
+target_compile_options(knot PUBLIC ${knot_constexpr_flags})
+# The same flags put on its dependencies, in place of their own -- found
+# built here or installed -- so that whatever links it takes one set, its
+# own; said again in its installed package (EXTRA), for a consumer that finds
+# it there.
+set(knot_constexpr_on [=[
+foreach(dependency IN ITEMS @deps@)
+  if(TARGET ${dependency})
+    get_target_property(aliased ${dependency} ALIASED_TARGET)
+    if(aliased)
+      set(dependency ${aliased})
+    endif()
+    get_target_property(options ${dependency} INTERFACE_COMPILE_OPTIONS)
+    if(NOT options)
+      set(options "")
+    endif()
+    list(FILTER options EXCLUDE REGEX "constexpr-steps|new-constant-interpreter")
+    list(APPEND options @flags@)
+    set_target_properties(${dependency} PROPERTIES INTERFACE_COMPILE_OPTIONS "${options}")
+  endif()
+endforeach()
+]=])
+set(deps "splice")
+set(flags "")
+foreach(flag IN LISTS knot_constexpr_flags)
+  string(APPEND flags " \"${flag}\"")
+endforeach()
+string(CONFIGURE "${knot_constexpr_on}" knot_constexpr_on @ONLY)
+cmake_language(EVAL CODE "${knot_constexpr_on}")
 
 # The names the targets used to have, each the one library now.
 add_library(knot::knot ALIAS knot)
@@ -89,5 +118,5 @@ if(KNOT_INSTALL)
   foreach(name IN ITEMS schema format value read write)
     list(APPEND knot_aliases knot::${name} knot_${name})
   endforeach()
-  cme_install_package(knot ALIASES ${knot_aliases})
+  cme_install_package(knot ALIASES ${knot_aliases} EXTRA "${knot_constexpr_on}")
 endif()
