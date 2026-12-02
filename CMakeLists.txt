@@ -32,7 +32,7 @@ set(SPLICE_CONSTEXPR_STEPS ${KNOT_CONSTEXPR_STEPS} CACHE STRING
   "clang's -fconstexpr-steps for splice, as knot sets it")
 cme_declare_port(NAME splice PROVIDES splice
   GITHUB_REPOSITORY j4niwzis/splice
-  GIT_TAG e6c656ec5153e2be09ed8308b94fd82f7d8a7094
+  GIT_TAG 6a070665884b39cac2b209d7c14dd91b34d994c6
   LICENSE GPL-3.0-only
   TARGETS splice)
 cme_options(splice "SPLICE_TESTS OFF")
