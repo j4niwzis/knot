@@ -47,7 +47,8 @@ target_sources(knot PUBLIC FILE_SET CXX_MODULES BASE_DIRS src
 target_compile_features(knot PUBLIC cxx_std_26)
 target_link_libraries(knot PUBLIC Boost::pfr splice)
 target_compile_options(knot PUBLIC
-  $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-fconstexpr-steps=${KNOT_CONSTEXPR_STEPS}>)
+  $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-fconstexpr-steps=${KNOT_CONSTEXPR_STEPS}>
+  $<$<AND:$<COMPILE_LANG_AND_ID:CXX,Clang>,$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,23>>:-fno-experimental-new-constant-interpreter>)
 
 # The names the targets used to have, each the one library now.
 add_library(knot::knot ALIAS knot)
